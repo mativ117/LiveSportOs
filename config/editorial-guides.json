@@ -1,0 +1,112 @@
+[
+  {
+    "provider": "RTBF Auvio",
+    "countries": [
+      "BE"
+    ],
+    "access": "free-account",
+    "verifiedAt": "2026-12-12T08:00:25.896Z",
+    "id": "auvio-formule-1",
+    "competition": "F1",
+    "kind": "programme",
+    "title": "Formule 1 sur Auvio",
+    "url": "https://auvio.rtbf.be/emission/formule-1-6111",
+    "expiresAt": "2026-12-19T08:00:25.896Z",
+    "description": "Catalogue du diffuseur belge. Compte gratuit sans carte, selon les conditions publiées."
+  },
+  {
+    "provider": "RTBF Auvio",
+    "countries": [
+      "BE"
+    ],
+    "access": "free-account",
+    "verifiedAt": "2026-12-12T08:00:25.896Z",
+    "id": "auvio-wrc",
+    "competition": "WRC",
+    "kind": "programme",
+    "title": "WRC sur Auvio",
+    "url": "https://auvio.rtbf.be/emission/wrc-9376",
+    "expiresAt": "2026-12-19T08:00:25.896Z",
+    "description": "Catalogue de spéciales et d’extraits. Compte gratuit sans carte, selon les conditions publiées."
+  },
+  {
+    "provider": "RTBF Auvio",
+    "countries": [
+      "BE"
+    ],
+    "access": "free-account",
+    "verifiedAt": "2026-12-12T08:00:25.896Z",
+    "id": "auvio-abu-dhabi-2026",
+    "competition": "F1",
+    "kind": "replay",
+    "title": "Grand Prix d’Abu Dhabi",
+    "url": "https://auvio.rtbf.be/media/formule-1-formule-1-grand-prix-abou-dabi-3573860",
+    "startAt": "2026-12-06",
+    "expiresAt": "2026-12-14T08:00:25.896Z",
+    "description": "Course en replay au catalogue. Compte gratuit sans carte. Lecture avec compte à vérifier."
+  },
+  {
+    "provider": "RTBF Auvio",
+    "countries": [
+      "BE"
+    ],
+    "access": "free-account",
+    "verifiedAt": "2026-12-12T08:00:25.896Z",
+    "id": "auvio-wrc-sardaigne-2026",
+    "competition": "WRC",
+    "kind": "replay",
+    "title": "Rallye de Sardaigne · Power Stage",
+    "url": "https://auvio.rtbf.be/media/wrc-wrc-rallye-sardaigne-3524388",
+    "startAt": "2026-10-04",
+    "expiresAt": "2026-12-14T08:00:25.896Z",
+    "description": "Replay d’une spéciale au catalogue. Compte gratuit sans carte. Lecture à vérifier."
+  },
+  {
+    "id": "f1-abu-dhabi-2026-summary",
+    "provider": "Formula 1",
+    "competition": "F1",
+    "kind": "highlights",
+    "title": "Grand Prix d’Abu Dhabi · Résumé",
+    "url": "https://www.formula1.com/en/video/race-highlights-2026-abu-dhabi-grand-prix.1883840687922328321",
+    "countries": [
+      "BE"
+    ],
+    "access": "free-no-account",
+    "startAt": "2026-12-06",
+    "verifiedAt": "2026-12-08T18:07:24.000Z",
+    "expiresAt": "2026-12-10T18:07:24.000Z",
+    "description": "Résumé publié par Formula 1, à ouvrir sur son site."
+  },
+  {
+    "id": "f2-monza-2026-summary",
+    "provider": "FIA Formula 2",
+    "competition": "F2",
+    "kind": "highlights",
+    "title": "Monza · Résumé de la course principale",
+    "url": "https://www.fiaformula2.com/en/latest/article/race-highlights-2026-monza-feature-race.rg1vqeZ2IL4riuEZXmhwc",
+    "countries": [
+      "BE"
+    ],
+    "access": "free-no-account",
+    "startAt": "2026-09-06",
+    "verifiedAt": "2026-12-08T18:07:24.000Z",
+    "expiresAt": "2026-12-10T18:07:24.000Z",
+    "description": "Résumé publié par Formula 2, à ouvrir sur son site."
+  },
+  {
+    "id": "formula-e-london-2026-summary",
+    "provider": "Formula E",
+    "competition": "Formula E",
+    "kind": "highlights",
+    "title": "Londres · Résumé de la manche 17",
+    "url": "https://www.fiaformulae.com/en/video/r17-hankook-london-e-prix-race-highlights?playlist=true&playlistSlug=highlights",
+    "countries": [
+      "BE"
+    ],
+    "access": "free-no-account",
+    "startAt": "2026-08-16",
+    "verifiedAt": "2026-12-12T08:00:25.896Z",
+    "expiresAt": "2026-12-14T08:00:25.896Z",
+    "description": "Résumé publié par Formula E, à ouvrir sur son site."
+  }
+]

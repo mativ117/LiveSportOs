@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.local
+.env*
+*.log
+
+# Notes et couche de preuve de recherche réservées au propriétaire
+/audit/coverage.csv
+/audit/J0.md
+/audit/CORE.md

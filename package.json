@@ -1,0 +1,40 @@
+{
+  "name": "livesportos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "lint": "eslint src scripts tools vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-isolation=none scripts/*.test.mjs",
+    "build": "npm run data:verify && npm run typecheck && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "data:verify": "node tools/verify-data.mjs",
+    "data:refresh": "node --use-env-proxy tools/refresh-data.mjs",
+    "test:browser": "node scripts/browser-check.mjs",
+    "serve": "node scripts/serve-release.mjs",
+    "data:extend": "node --use-env-proxy tools/extend-calendar.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.1",
+    "@fontsource-variable/inter": "5.3.1",
+    "lucide-react": "1.89.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.13",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "playwright": "1.62.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2"
+  }
+}
