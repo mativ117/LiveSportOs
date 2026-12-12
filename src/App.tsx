@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Activity, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight,
   CircleHelp, Clock3, Flag, Globe2, LayoutDashboard, Monitor, Play, RefreshCw, Search, Settings2, Star,
   Trophy, Tv, Wifi, WifiOff, X,
 } from 'lucide-react'
 import { available, rank, validZone, type Event, type Guide, type Source } from './catalog'
-import { dateKey, formatDifference, monday, normalize, offsetAt, periodContains, plainDate, scheduledDay, shiftDay, shiftPeriod, type CalendarView } from './calendar'
+import { dateKey, formatDifference, monday, normalize, offsetAt, periodBounds, plainDate, scheduledDay, shiftDay, shiftPeriod, type CalendarView } from './calendar'
 import { countryName, countries, strings, type Country, type Language, type Translate } from './i18n'
 import { basketballCompetitions, officialLinks, type OfficialLink } from './official-links'
 import { useCatalog, usePreferences, type Preferences } from './state'
@@ -124,16 +124,33 @@ function MonthGrid({ day, today, onDay, language, t, eventDays }: CalendarProps)
   </section>
 }
 
+function WeekStrip({ day, today, onDay, language, t, eventDays }: CalendarProps) {
+  const start = monday(day)
+  const weekday = new Intl.DateTimeFormat(locale(language), { weekday: 'short', timeZone: 'UTC' })
+  const accessibleDate = new Intl.DateTimeFormat(locale(language), { dateStyle: 'full', timeZone: 'UTC' })
+  return <div className="week-strip" role="group" aria-label={t('pickDay')}>
+    {Array.from({ length: 7 }, (_, index) => {
+      const key = shiftDay(start, index)
+      const date = plainDate(key)
+      return <button key={key} type="button" className={eventDays.has(key) ? 'has-events' : undefined}
+        aria-label={accessibleDate.format(date)} aria-pressed={key === day}
+        aria-current={key === today ? 'date' : undefined} onClick={() => onDay(key)}>
+        <span>{weekday.format(date).slice(0, 3)}</span><strong>{date.getUTCDate()}</strong>
+      </button>
+    })}
+  </div>
+}
+
 function TeamMark({ name }: { name: string }) {
   const initials = name.replace(/^(FC |AFC |SC |AS |RB )/i, '').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()
   return <span aria-hidden="true" className={`team-mark tone-${(name.codePointAt(0) ?? 0) % 4}`}>{initials}</span>
 }
 
-function EventRow({ event, zone, language, t, starred, onStar, hasLink, scores }: {
-  event: Event; zone: string; language: Language; t: Translate; starred: boolean; onStar: () => void; hasLink: boolean; scores: boolean
+const EventRow = memo(function EventRow({ event, clock, t, starred, onStar, hasLink, scores }: {
+  event: Event; clock: Intl.DateTimeFormat; t: Translate; starred: boolean; onStar: (id: string) => void; hasLink: boolean; scores: boolean
 }) {
   const time = event.startsAt
-    ? new Intl.DateTimeFormat(locale(language), { hour: '2-digit', minute: '2-digit', timeZone: zone }).format(new Date(event.startsAt))
+    ? clock.format(new Date(event.startsAt))
     : t(event.datePrecision === 'round' ? 'roundDateShort' : 'timeTbdShort')
   const starLabel = t(starred ? 'removeFavorite' : 'toggleFavorite')
   return <article className="event-row">
@@ -151,9 +168,9 @@ function EventRow({ event, zone, language, t, starred, onStar, hasLink, scores }
       <span className={`event-access ${hasLink ? 'has-link' : ''}`}><i />{hasLink ? t('external') : t('noStreams')}</span>
       <ChevronRight className="row-chevron" size={16} aria-hidden="true" />
     </a>
-    <button className={`icon-button star-button ${starred ? 'selected' : ''}`} title={starLabel} aria-label={starLabel} aria-pressed={starred} onClick={onStar}><Star size={17} /></button>
+    <button className={`icon-button star-button ${starred ? 'selected' : ''}`} title={starLabel} aria-label={starLabel} aria-pressed={starred} onClick={() => onStar(event.id)}><Star size={17} /></button>
   </article>
-}
+})
 
 function Modal({ title, children, close, t }: { title: string; children: ReactNode; close: () => void; t: Translate }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -224,7 +241,7 @@ export function App() {
   const route = useRoute()
   const { language, country } = prefs
   const zone = prefs.zone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  const t: Translate = key => strings[language][key]
+  const t = useCallback<Translate>(key => strings[language][key], [language])
   const [instant, setInstant] = useState(Date.now)
   const today = dateKey(new Date(instant), zone)
   const [selection, setSelection] = useState('')
@@ -233,6 +250,9 @@ export function App() {
   const [sport, setSport] = useState<Sport>('all')
   const [competition, setCompetition] = useState('')
   const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const mainContent = useRef<HTMLDivElement>(null)
   const [mediaFilter, setMediaFilter] = useState('all')
   const [dialog, setDialog] = useState<DialogState>(null)
   const [status, setStatus] = useState('')
@@ -254,21 +274,35 @@ export function App() {
   }, [])
 
   const events = catalog?.events
-  const daysWithEvents = useMemo(() => new Set((events ?? []).map(event => scheduledDay(event, zone, prefs.night))), [events, zone, prefs.night])
+  const indexedEvents = useMemo(() => (events ?? []).map(event => ({
+    event,
+    day: scheduledDay(event, zone, prefs.night),
+    keywords: normalize([event.title, event.competition, event.sport, event.home, event.away].join(' ')),
+  })), [events, zone, prefs.night])
   const competitions = useMemo(() => {
     const names = new Set((events ?? []).filter(event => sport === 'all' || event.sport === sport).map(event => event.competition))
     if (sport === 'all' || sport === 'basketball') for (const name of basketballCompetitions) names.add(name)
     return [...names].sort()
   }, [events, sport])
-  const searched = normalize(query)
-  const filtered = (events ?? []).filter(event => {
-    const keywords = normalize([event.title, event.competition, event.sport, event.home, event.away].join(' '))
-    return (sport === 'all' || event.sport === sport) && (!competition || competition === event.competition) &&
-      (!searched || searched.split(/\s+/).every(word => keywords.includes(word)))
-  })
-  const periodEvents = filtered.filter(event => periodContains(scheduledDay(event, zone, prefs.night), day, view))
-  const homeEvents = searched ? filtered.slice(0, 40) : filtered.filter(event => scheduledDay(event, zone, prefs.night) >= day).slice(0, 8)
-  const favoriteEvents = filtered.filter(item => prefs.favorites.includes(item.id))
+  const searched = normalize(deferredQuery)
+  const filtering = query !== deferredQuery
+  const filtered = useMemo(() => {
+    const words = searched ? searched.split(/\s+/) : []
+    return indexedEvents.filter(({ event, keywords }) =>
+      (sport === 'all' || event.sport === sport) && (!competition || competition === event.competition) &&
+      words.every(word => keywords.includes(word)))
+  }, [competition, indexedEvents, searched, sport])
+  const daysWithEvents = useMemo(() => new Set(filtered.map(item => item.day)), [filtered])
+  const favoriteIds = useMemo(() => new Set(prefs.favorites), [prefs.favorites])
+  const visibleEvents = useMemo(() => {
+    if (route.page === 'home') return searched ? filtered.slice(0, 40) : filtered.filter(item => item.day >= day).slice(0, 8)
+    if (route.page === 'favorites') return filtered.filter(item => favoriteIds.has(item.event.id))
+    if (route.page === 'calendar') {
+      const [start, end] = periodBounds(day, view)
+      return filtered.filter(item => start <= item.day && item.day < end)
+    }
+    return []
+  }, [day, favoriteIds, filtered, route.page, searched, view])
   const currentEvent = route.id ? events?.find(event => event.id === route.id) : undefined
   const kickoff = currentEvent?.startsAt ? new Date(currentEvent.startsAt) : null
   const guides = (catalog?.guides ?? []).filter(item => online && !prefs.hidden.includes(item.id) && available(item, country, registry, instant))
@@ -290,12 +324,12 @@ export function App() {
     window.location.hash = page === 'home' ? '#/' : '#/' + page
   }
 
-  function toggleFavorite(id: string) {
+  const toggleFavorite = useCallback((id: string) => {
     setPreferences(previous => ({
       ...previous,
       favorites: previous.favorites.includes(id) ? previous.favorites.filter(item => item !== id) : [...previous.favorites, id],
     }))
-  }
+  }, [setPreferences])
 
   function toggleHidden(id: string) {
     setPreferences(previous => ({ ...previous, hidden: [...new Set([...previous.hidden, id])] }))
@@ -362,21 +396,38 @@ export function App() {
     }
   }
 
+  const clock = useMemo(() => new Intl.DateTimeFormat(locale(language), {
+    hour: '2-digit', minute: '2-digit', timeZone: zone,
+  }), [language, zone])
   const timeFormat = new Intl.DateTimeFormat(locale(language), { dateStyle: 'medium', timeStyle: 'short', timeZone: zone })
   const dayFormat = new Intl.DateTimeFormat(locale(language), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
   const compactDate = new Intl.DateTimeFormat(locale(language), { dateStyle: 'medium', timeZone: 'UTC' })
 
-  function renderEvents(list: Event[], empty: string) {
-    if (list.length === 0) return <div className="empty surface"><CalendarDays size={26} /><p>{empty}</p></div>
+  function resetFilters() {
+    setQuery('')
+    setSport('all')
+    setCompetition('')
+  }
+
+  function focusDay(key: string) {
+    setSelection(key)
+    setView('day')
+  }
+
+  function renderEvents(empty: string) {
+    if (visibleEvents.length === 0) return <div className="empty surface"><CalendarDays size={26} /><p>{empty}</p>
+      {!loading && (query || sport !== 'all' || competition) && <button className="plain-button" onClick={resetFilters}>{t('resetFilters')}</button>}
+    </div>
     const buckets = new Map<string, Event[]>()
-    for (const event of list) {
-      const key = scheduledDay(event, zone, prefs.night)
-      buckets.set(key, [...(buckets.get(key) ?? []), event])
+    for (const { event, day: key } of visibleEvents) {
+      const bucket = buckets.get(key)
+      if (bucket) bucket.push(event)
+      else buckets.set(key, [event])
     }
-    return <div className="event-groups">{[...buckets].map(([key, group]) => <section key={key} className="event-day surface">
+    return <div className="event-groups" aria-busy={filtering}>{[...buckets].map(([key, group]) => <section key={key} className="event-day surface">
       <h3><span>{key === today ? t('today') + ' · ' : ''}{dayFormat.format(plainDate(key))}</span><small>{group.length} {t('monthsMatches')}{group.some(event => event.datePrecision === 'round') ? ' · ' + t('datesIndicative') : ''}</small></h3>
-      {group.map(event => <EventRow key={event.id} event={event} language={language} zone={zone} t={t} starred={prefs.favorites.includes(event.id)}
-        onStar={() => toggleFavorite(event.id)} hasLink={sourcesFor(event).length > 0} scores={prefs.scores} />)}
+      {group.map(event => <EventRow key={event.id} event={event} clock={clock} t={t} starred={favoriteIds.has(event.id)}
+        onStar={toggleFavorite} hasLink={sourcesFor(event).length > 0} scores={prefs.scores} />)}
     </section>)}</div>
   }
 
@@ -389,16 +440,30 @@ export function App() {
     </label>
   </div>
 
-  const datePanel = <MonthGrid day={day} today={today} language={language} t={t} onDay={setSelection} eventDays={daysWithEvents} />
+  const calendarProps = { day, today, language, t, eventDays: daysWithEvents }
+  const datePanel = <MonthGrid {...calendarProps} onDay={route.page === 'calendar' ? focusDay : setSelection} />
+  const matchCount = searched && !filtering ? <p className="search-status" role="status">
+    {t('searchResultCount').replace('{count}', String(filtered.length))}
+    {route.page === 'home' && filtered.length > visibleEvents.length ? ' · ' + t('firstSearchResults').replace('{count}', String(visibleEvents.length)) : ''}
+  </p> : null
   const featuredGuide = programmes.find(item => item.competition === 'F1')
   const hasLinks = guides.length > 0
-  const basketballLinks = sport === 'basketball' || basketballCompetitions.some(name => name === competition)
-    ? officialLinks(country, { sport: 'basketball', competition })
-    : []
   const viewingLinks = officialLinks(country)
+  const scheduleLinks = searched
+    ? viewingLinks.filter(link => (sport === 'all' || link.sport === sport) &&
+        (!competition || link.competition === competition) &&
+        searched.split(/\s+/).every(word => normalize([link.competition, link.provider, t(link.label)].join(' ')).includes(word)))
+    : sport === 'basketball' || basketballCompetitions.some(name => name === competition)
+      ? officialLinks(country, { sport: 'basketball', competition })
+      : []
+  const scheduleLinksTitle = searched ? t('officialResources') : t('basketballResources')
   const detailLinks = currentEvent ? officialLinks(country, { competition: currentEvent.competition }) : []
 
   return <div className="shell">
+    <a className="skip-link" href="#main-content" onClick={event => {
+      event.preventDefault()
+      mainContent.current?.focus()
+    }}>{t('skipContent')}</a>
     <aside className="sidebar">
       <a className="brand" href="#/" aria-label="LiveSportOS"><span className="brand-icon"><Activity size={25} strokeWidth={2.5} /></span><span>LiveSport<span className="brand-os">OS</span></span></a>
       <nav className="side-nav" aria-label={t('navigation')}>
@@ -417,13 +482,25 @@ export function App() {
     <main className="main">
       <header className="topbar">
         <a className="mobile-brand brand" href="#/" aria-label="LiveSportOS"><span className="brand-icon"><Activity size={22} strokeWidth={2.5} /></span></a>
-        <div className="searchbox"><Search size={19} /><input type="search" value={query} aria-label={t('search')} placeholder={t('search')}
-          onChange={event => { setQuery(event.target.value); if (route.page === 'event' || route.page === 'replays') go('home') }} /></div>
+        <div className="searchbox"><Search size={19} />
+          <input ref={searchInput} type="search" value={query} aria-label={t('search')} placeholder={t('searchPlaceholder')}
+            onChange={event => {
+              setQuery(event.target.value)
+              if (event.target.value.trim() && route.page !== 'home') go('home')
+            }}
+            onKeyDown={event => {
+              if (event.key === 'Escape' && query) { event.preventDefault(); setQuery('') }
+            }} />
+          {query && <button type="button" className="search-clear" aria-label={t('clearSearch')} onClick={() => {
+            setQuery('')
+            searchInput.current?.focus()
+          }}><X size={16} aria-hidden="true" /></button>}
+        </div>
         <button className="country-button" onClick={() => setDialog('country')} title={t('chooseCountry')}><Globe2 size={17} /><span>{chosenCountry}</span><ChevronDown size={14} /></button>
         <button className="icon-button header-settings" aria-label={t('settings')} onClick={() => setDialog('settings')}><Settings2 size={17} /></button>
         <button className="icon-button header-refresh" title={t('refresh')} aria-label={t('refresh')} aria-busy={loading} onClick={() => void refreshNow()}><RefreshCw size={17} className={loading ? 'rotate' : ''} /></button>
       </header>
-      <div className="content">
+      <div id="main-content" ref={mainContent} tabIndex={-1} className="content">
         {prefs.tv && <p className="mode-notice"><Monitor size={15} />{t('tvHint')}</p>}
         {!online && <p className="mode-notice"><WifiOff size={16} />{t('localData')} · {t('offlineSecurity')}</p>}
         {online && usingCachedCatalog && <p className="mode-notice"><RefreshCw size={16} />{t('cachedData')}</p>}
@@ -436,9 +513,8 @@ export function App() {
           <button className="icon-button compact" aria-label={t('close')} onClick={() => setStatus('')}><X size={15} /></button></div>}
         {route.page === 'home' && <>
           <header className="page-heading"><h1>{t('title')}</h1><p>{t('intro')}</p></header>
-          {featuredGuide && hasAuvio && !searched && <section className="hero">
+          {featuredGuide && hasAuvio && !query.trim() && <section className="hero">
             <div className="hero-body">
-              <span className="hero-tag"><Flag size={13} /> {t('spotlight')}</span>
               <h2>{t('spotlightTitle')}</h2><p>{t('spotlightDesc')}</p>
               <button className="primary-button" onClick={() => void openInfo(featuredGuide)}>{t('spotlightAction')} <ArrowUpRight size={17} /></button>
             </div>
@@ -447,8 +523,9 @@ export function App() {
             <section className="schedule">
               <div className="section-heading"><div><h2>{t('scheduleHeading')}</h2><p>{t('scheduleDescription')}</p></div><a className="plain-button view-all" href="#/calendar">{t('browseCalendar')} <ArrowRight size={16} /></a></div>
               {filters}
-              <OfficialDirectory links={basketballLinks} t={t} title={t('basketballResources')} />
-              {renderEvents(homeEvents, loading && !catalog ? t('loading') : !catalog ? t('error') : searched ? t('emptySearch') : t('emptyEvents'))}
+              {matchCount}
+              <OfficialDirectory links={scheduleLinks} t={t} title={scheduleLinksTitle} />
+              {renderEvents(loading && !catalog ? t('loading') : !catalog ? t('error') : searched ? t('emptySearch') : t('emptyEvents'))}
             </section>
             <aside className="right-rail">
               {datePanel}
@@ -462,7 +539,7 @@ export function App() {
         </>}
         {route.page === 'calendar' && <>
           <header className="page-heading"><h1>{t('calendar')}</h1><p>{t('calendarPage')}</p></header>
-          <div className="dashboard-grid calendar-layout">
+          <div className={`dashboard-grid calendar-layout calendar-${view}`}>
             <section className="schedule">
               <div className="period-toolbar surface">
                 <div className="period-date"><button className="icon-button" aria-label={t('previous')} onClick={() => setSelection(shiftPeriod(day, view, -1))}><ChevronLeft size={19} /></button>
@@ -470,11 +547,16 @@ export function App() {
                     view === 'month' ? new Intl.DateTimeFormat(locale(language), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(plainDate(day)) : compactDate.format(plainDate(day))}</span>
                   <button className="icon-button" aria-label={t('next')} onClick={() => setSelection(shiftPeriod(day, view, 1))}><ChevronRight size={19} /></button>
                 </div>
-                <div className="pills">{views.map(item => <button key={item} className="pill" aria-pressed={view === item} onClick={() => setView(item)}>{t(item)}</button>)}</div>
+                <div className="period-controls">
+                  <div className="pills" role="group" aria-label={t('calendarViews')}>{views.map(item => <button key={item} className="pill" aria-pressed={view === item} onClick={() => setView(item)}>{t(item)}</button>)}</div>
+                  <button type="button" className="plain-button period-today" onClick={() => { setSelection(''); setView('day') }}>{t('today')}</button>
+                </div>
+                {view !== 'month' && <WeekStrip {...calendarProps} onDay={focusDay} />}
               </div>
+              {view === 'month' && <div className="calendar-month-inline">{datePanel}</div>}
               {filters}
-              <OfficialDirectory links={basketballLinks} t={t} title={t('basketballResources')} />
-              {renderEvents(periodEvents, loading && !catalog ? t('loading') : !catalog ? t('error') : searched ? t('emptySearch') : t('emptyEvents'))}
+              <OfficialDirectory links={scheduleLinks} t={t} title={scheduleLinksTitle} />
+              {renderEvents(loading && !catalog ? t('loading') : !catalog ? t('error') : searched ? t('emptySearch') : t('emptyEvents'))}
             </section>
             <aside className="right-rail">{datePanel}</aside>
           </div>
@@ -487,7 +569,7 @@ export function App() {
         </>}
         {route.page === 'favorites' && <>
           <header className="page-heading"><h1>{t('favorites')}</h1><p>{t('favPage')}</p></header>
-          {renderEvents(favoriteEvents, searched ? t('emptySearch') : t('emptyFavorite'))}
+          {renderEvents(searched ? t('emptySearch') : t('emptyFavorite'))}
         </>}
         {route.page === 'event' && <section className="event-detail">
           <a className="plain-button detail-back" href="#/calendar"><ArrowLeft size={16} /> {t('calendar')}</a>

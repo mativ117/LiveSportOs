@@ -54,11 +54,19 @@ export function monday(key: string) {
   return shiftDay(key, -((plainDate(key).getUTCDay() + 6) % 7))
 }
 
-export function periodContains(key: string, day: string, view: CalendarView) {
-  if (view === 'day') return key === day
-  if (view === 'month') return key.slice(0, 7) === day.slice(0, 7)
+export function periodBounds(day: string, view: CalendarView): [string, string] {
+  if (view === 'day') return [day, shiftDay(day, 1)]
+  if (view === 'month') {
+    const first = day.slice(0, 7) + '-01'
+    return [first, shiftPeriod(first, 'month', 1)]
+  }
   const first = monday(day)
-  return first <= key && key < shiftDay(first, 7)
+  return [first, shiftDay(first, 7)]
+}
+
+export function periodContains(key: string, day: string, view: CalendarView) {
+  const [start, end] = periodBounds(day, view)
+  return start <= key && key < end
 }
 
 export function offsetAt(instant: Date, zone: string) {
