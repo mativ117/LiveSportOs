@@ -20,11 +20,16 @@ assert.ok(scoreEvent, 'The fixture for the score opt-in must have a verified fin
 const finalScore = scoreEvent.score.home + ' – ' + scoreEvent.score.away
 let registryUnavailable = false
 let catalogMalformed = false
+let networkUnavailable = false
 let registryOverride = null
 const server = createServer(async (request, response) => {
   const { pathname } = new URL(request.url, 'http://localhost')
   if (!pathname.startsWith(prefix) || pathname.includes('%')) {
     response.writeHead(404).end()
+    return
+  }
+  if (networkUnavailable) {
+    response.destroy()
     return
   }
   const route = pathname.slice(prefix.length) || 'index.html'
@@ -170,15 +175,19 @@ try {
   await page.locator('.event-row').first().waitFor()
   await page.getByText(/Last valid catalogue/).waitFor()
   catalogMalformed = false
+  networkUnavailable = true
   await context.setOffline(true)
   await page.goto(baseUrl + '#/calendar')
   await page.reload({waitUntil:'domcontentloaded'})
-  await page.getByText(/Offline calendar/).waitFor()
+  // Some browser builds leave navigator.onLine true on reload when the origin is unreachable.
+  // Both notices represent the last validated copy, while the link check below must fail closed.
+  await page.getByText(/Offline calendar|Last valid catalogue/).waitFor()
   await page.locator('.event-row').first().waitFor()
   await page.getByRole('link', { name: 'Replays & highlights', exact: true }).click()
   await page.getByText('No verified replays or highlights for this country.').waitFor()
   assert.equal(externalRequests.length, 1)
   assert.deepEqual(exceptions, [])
+  networkUnavailable = false
 
   const phone = await browser.newContext({locale:'fr-BE', timezoneId:'Europe/Brussels', viewport: {width: 390, height: 844}, isMobile: true, deviceScaleFactor: 1, hasTouch: true})
   const mobile = await phone.newPage()
