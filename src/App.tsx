@@ -635,9 +635,13 @@ export function App() {
       <label className="toggle"><input type="checkbox" checked={prefs.tv} onChange={event => settings('tv', event.target.checked)} />{t('tv')}</label>
       <label className="toggle"><input type="checkbox" checked={prefs.scores} onChange={event => settings('scores', event.target.checked)} />{t('displayScores')}</label>
       <label className="toggle"><input type="checkbox" checked={prefs.night} onChange={event => settings('night', event.target.checked)} />{t('groupNight')}</label>
-      <section className="privacy-section"><h3>{t('privacy')}</h3><p>{t('privacyText')}</p>
+      <section className="privacy-section">
+        <h3>{t('privacy')}</h3>
+        <p>{t('privacyText')}</p>
         <label className="toggle"><input type="checkbox" checked={prefs.remember} onChange={event => settings('remember', event.target.checked)} />{t('remember')}</label>
         <button className="secondary-button" onClick={() => { void clear().then(() => setStatus(t('clearDone'))).catch(() => setStatus(t('clearFailed'))); close() }}>{t('clear')}</button>
+        <p>{t('privacyHostText')} <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">{t('privacyHostLink')}</a></p>
+        <p><a href="https://github.com/mativ117/LiveSportOs/issues" target="_blank" rel="noopener noreferrer">{t('privacyProjectLink')}</a>. {t('privacyProjectText')}</p>
       </section>
     </Modal>}
     {dialog !== null && typeof dialog === 'object' && <Modal title={t('externalHeading')} close={close} t={t}>

@@ -244,6 +244,7 @@ select { width: 100%; min-height: 34px; padding: 5px 24px 5px 8px; color: var(--
 .toggle input { accent-color: var(--accent); }
 .privacy-section { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
 .privacy-section p { color: var(--muted); font-size: 12px; margin: 5px 0; }
+.privacy-section a { color: var(--ink); text-decoration: underline; }
 
 :root[data-tv=true] .content { max-width: 1500px; }
 :root[data-tv=true] .event-row, :root[data-tv=true] .side-nav a { min-height: 63px; }

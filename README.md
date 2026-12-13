@@ -2,6 +2,8 @@
 
 Calendrier sportif et accès aux retransmissions officielles selon le pays. Le code de la version 1.0.0 est maintenu dans `mativ117/LiveSportOs`. La Belgique est sélectionnée par défaut. L’interface est disponible en français et en anglais, avec des favoris et préférences facultatives sur l’appareil.
 
+[Ouvrir LiveSportOS V1](https://mativ117.github.io/LiveSportOs/)
+
 Le catalogue comporte 2 139 rencontres et épreuves issues de 11 compétitions. OpenLigaDB fournit quatre calendriers, OpenFootball ajoute la Liga, la Serie A et la Ligue 1, F1DB fournit la F1 et Wikidata couvre un historique partiel EuroLeague, NASCAR et WRC. Les journées OpenFootball sans coup d’envoi confirmé apparaissent comme indicatives. Les liens Auvio et les résumés sont des références éditoriales distinctes. En Belgique, Auvio s’ouvre sur le site officiel de la RTBF avec l’indication « Gratuit · compte requis ». Les champs d’inscription publiés ne comprennent pas de carte bancaire. Les droits hors Belgique sont évalués séparément. [Attribution OpenLigaDB](public/data/ATTRIBUTION.txt) · [Conditions Auvio](https://support.rtbf.be/hc/fr-fr/articles/15711012839441)
 
 Le filtre Basketball contient les calendriers officiels NBA et EuroLeague, les références de diffusion par pays et l’historique EuroLeague réutilisable. Les rencontres NBA restent consultables chez la NBA. Le répertoire identifie les offres payantes et l’aide Auvio pour les résidents belges en déplacement temporaire dans l’UE ou l’EEE. [Calendrier NBA](https://www.nba.com/schedule) · [EuroLeague Game Center](https://www.euroleaguebasketball.net/euroleague/game-center/) · [Portabilité Auvio](https://support.rtbf.be/hc/fr-fr/articles/15808652188817)
