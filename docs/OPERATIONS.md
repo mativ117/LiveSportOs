@@ -1,5 +1,7 @@
 # Exploitation et maintenance
-Statut : aucun workflow, déploiement, agent ni automatisation programmé à ce stade.
+État V1 : le workflow `validate.yml` contrôle les pushes, les PR et les déclenchements manuels ; `pages.yml` publie manuellement `main` sur GitHub Pages. Les commandes `data:refresh` et `data:extend` sont disponibles, sans planification dans les workflows versionnés. Aucun agent de maintenance ni collecte périodique n’y est activé. Le succès d’un job de publication doit être complété par un contrôle de l’URL : le README consigne le HTTP 404 constaté le 14 décembre. Voir les [commandes et limites actuelles](../README.md) et le [rapport V1](../audit/V1.md).
+
+Les procédures Core ci-dessous décrivent la cible opérationnelle à mettre en place et à vérifier ; elles ne prouvent pas que collecte planifiée, restauration et supervision sont toutes actives.
 ## Core
 GitHub Actions : collecte planifiée selon priorités/quotas, dispatch authentifié pour admin, validation puis publication atomique. Une seule publication concurrente, résultats hors ordre rejetés. Planification indicative et non garantie ; vérifier workflows retardés, désactivés et absence de mise à jour. Séparer validation sur PR (sans secrets) et collecte/publication sur branche approuvée. Prévoir jeu de données minimal valide et dernier snapshot connu, hashes et manifeste ; restauration documentée et testée. Ne jamais republier source révoquée au rollback. Garder budget gratuit, alertes et arrêt avant tout engagement ; les données et le code peuvent être restaurés séparément.
 

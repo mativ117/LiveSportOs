@@ -1,5 +1,5 @@
 # Sources, licences et étude préalable Q106
-**Statut : non réalisée.** La recherche documentaire du 8 décembre 2026 identifie des pistes mais ne valide ni une couverture de 50 événements, ni la lecture effective depuis la Belgique, ni les licences de redistribution. Ne pas inventer de résultats ni publier ces candidats comme validés.
+**Contexte : protocole et pistes de préproduction du 8 décembre 2026.** La V1 développée utilise désormais des sources et licences identifiées dans le [rapport V1](../audit/V1.md), le [README](../README.md) et les [attributions du catalogue](../public/data/ATTRIBUTION.txt). Le rapport déclare que les preuves brutes de Q106 sont conservées chez le propriétaire ; cette maintenance ne les a pas consultées et ne certifie donc pas indépendamment l’étude des 50 événements. Les tableaux de candidats et le protocole ci-dessous restent des références de recherche, pas des autorisations ni une couverture entièrement livrée. La lecture effective des directs et les embeds ne sont pas validés. Ne pas inventer de résultats ni présenter un candidat comme confirmé.
 
 ## Pistes à examiner
 | Compétition | Calendrier candidat | Diffusion à examiner |

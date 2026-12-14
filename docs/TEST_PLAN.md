@@ -1,4 +1,7 @@
 # Critères d'acceptation et plan de tests
+
+Cette matrice décrit les exigences et l’état initial de préproduction. Pour les contrôles effectivement exécutés sur la V1, consulter le [rapport V1](../audit/V1.md) et les [workflows versionnés](../.github/workflows/). Les tests unitaires et le contrôle Chromium de `scripts/` sont automatisés en CI ; leur présence ne valide pas tous les critères de cette matrice. Les essais iPhone, Xbox et cast sur matériel réel restent distincts et ouverts.
+
 Toutes les lignes sont NON TESTÉES à la clôture de préproduction. Priorité P0 = bloquant pour la release concernée ; P1 = à traiter ou limitation documentée et validée. Les seuils numériques hors décisions sont des propositions à confirmer en test. Un test simulé n'est pas preuve de compatibilité physique. Conserver commandes, date, commit, version, appareil, résultat, artefact et anomalies.
 
 | ID | Priorité / phase | Critère observable | Références |

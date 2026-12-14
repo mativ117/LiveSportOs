@@ -1,6 +1,13 @@
 # Architecture — proposition d'implémentation du Core
+
+## Implémentation V1 et cible
+
+La V1 repose sur `src/App.tsx`, `calendar.ts`, `catalog.ts`, `state.ts`, `official-links.ts` et `i18n.ts`, avec un catalogue `public/data/catalog.json` et un registre `public/revocations.json`. Les workflows existants assurent la validation et la publication Pages manuelle ; aucune collecte planifiée n’est définie. Les liens vidéo sont des ouvertures externes officielles ; aucun lecteur intégré ni backend dynamique n’est livré.
+
+Les dossiers, contrats de données, manifestes découpés et protocoles détaillés ci-dessous restent des propositions de cible, pas la description exacte de cette arborescence ni la preuve de contrôles tous implémentés. Voir le [rapport V1](../audit/V1.md) et les [commandes actuelles](../README.md).
+
 ## Contraintes
-GitHub Pages + GitHub Actions, JSON versionné, React/Vite/TypeScript, monolithe modulaire. Pas de serveur permanent, base distante, IA runtime ni clé côté client. Adresse cible (non déployée) : https://mativ117.github.io/LiveSportOs/. Repo public ; conserver les preuves sensibles éventuelles hors Git public. Choisir versions stables maintenues au démarrage, lockfile obligatoire. Éviter les frameworks et dépendances redondants.
+GitHub Pages + GitHub Actions, JSON versionné, React/Vite/TypeScript, monolithe modulaire. Pas de serveur permanent, base distante, IA runtime ni clé côté client. Adresse déclarée par GitHub Pages : https://mativ117.github.io/LiveSportOs/. Le [README](../README.md) consigne le contrôle de disponibilité du 14 décembre 2026 (HTTP 404 malgré le succès du workflow). Repo public ; conserver les preuves sensibles éventuelles hors Git public. Choisir versions stables maintenues au démarrage, lockfile obligatoire. Éviter les frameworks et dépendances redondants.
 
 ## Flux
 Sources officielles autorisées → adaptateurs de collecte → normalisation → rapprochement → validation métier/sécurité → classement → catalogue candidat → tests et publication → client statique. Le lecteur tiers ne charge qu'après action volontaire et reçoit directement le flux du diffuseur. GitHub Actions et maintenance assistée hors requête utilisateur.
