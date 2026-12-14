@@ -1,4 +1,7 @@
 # Spécifications produit
+
+Ce document conserve le périmètre produit et ses cibles. Il ne constitue pas une liste de fonctionnalités toutes livrées. Le code de la V1 propose le calendrier, la recherche, les favoris locaux facultatifs et un répertoire de liens officiels ouverts volontairement sur les sites des diffuseurs. Les directs et lecteurs intégrés ne sont pas validés ; Dynamic et Arena+ restent des étapes futures. Le [README](../README.md) et le [rapport V1](../audit/V1.md) décrivent la couverture des données, les contrôles réellement effectués et la disponibilité publique non confirmée lors du contrôle du 14 décembre.
+
 ## Valeur et périmètre
 Trouver, regarder, partager une retransmission officielle gratuite, sans devoir rechercher sur plusieurs sites. Un calendrier reste utile quand aucun direct gratuit n'existe. Périmètre Q107 : NBA, EuroLeague, grandes ligues européennes (proposition de travail : Premier League, Liga, Serie A, Bundesliga, Ligue 1 ; liste exacte à documenter), Champions League, Europa League, F1, F2, Formula E, NASCAR et WRC. Pas de collecte exhaustive des autres sports ; section découverte discrète et extensions graduelles. Séparer événements, sessions, diffusions, replays et résumés. Belgique par défaut, pays modifiable sans GPS ; langue d'interface FR/EN distincte de celle du contenu.
 

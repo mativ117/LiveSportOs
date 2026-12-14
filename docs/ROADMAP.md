@@ -1,5 +1,11 @@
 # Roadmap et clôture de préproduction
-11/11 lots de décisions validés. Ce statut ne signifie ni faisabilité totale ni production prête. Aucun code applicatif, test réel, étude Q106 complète, dépôt initialisé ou maintenance active. Décisions Q81/Q84 révisées uniquement selon Q91/Q92. Q103–105 précisent phases.
+11/11 lots de décisions validés. Ce statut ne signifie ni faisabilité totale ni production prête. Décisions Q81/Q84 révisées uniquement selon Q91/Q92. Q103–105 précisent phases.
+
+## État après déploiement enregistré de la V1
+
+Le code 1.0.0, le catalogue, les contrôles automatisés et les workflows Validation/Pages sont présents ; un déploiement Pages est enregistré, mais l’adresse publique répond HTTP 404 lors du contrôle du 14 décembre 2026. Le succès du workflow ne suffit donc pas à confirmer l’accès à l’application. Le [rapport V1](../audit/V1.md) distingue couverture, contrôles exécutés et travaux ouverts. L’étude Q106 brute y est déclarée conservée chez le propriétaire ; elle n’est pas reproduite ici ni réauditée par cette maintenance. Les essais physiques, les calendriers encore manquants et la collecte planifiée ne deviennent pas validés du seul fait de ce déploiement.
+
+Les jalons et blocages ci-dessous conservent le plan initial de préproduction du 8 décembre. Ils servent de critères et d’historique, pas de relevé courant de fonctions absentes : les fondations et l’interface ont depuis été réalisées dans le périmètre V1 ; un déploiement Pages est enregistré.
 
 | Jalon | Livrables | Conditions de sortie |
 |---|---|---|
@@ -14,7 +20,7 @@
 | V1.1 Dynamic | Recherche serveur, signalements partagés, coordination/révocation améliorées | Q110 approuvé, tests spécifiques et privacy |
 | V2 Arena+ | Multiview, admin privé, extension progressive | Valeur démontrée, budgets et compatibilité vérifiés |
 
-## Blocages actuels
+## Blocages du plan initial et points à réévaluer
 - B01 P0 avant développement : Q106 étude ≥50, couverture et preuves manquantes.
 - B02 P0 avant intégration fournisseur : licence, termes de redistribution et quotas non validés ; preuves de droits et gratuité territoriales.
 - B03 P0 avant activation lecteur : compatibilité réelle et sécurité des embeds, consentement et limites headers Pages ; si protection insuffisante, ouverture externe ou décision Q110.
@@ -23,4 +29,4 @@
 - B06 avant activation maintenance : vérifier droits et capacité d'exécution des tâches assistées ; pas d'automatisation active aujourd'hui.
 - B07 au démarrage Codex : accès au studio privé et véritables spécialistes à vérifier ; fallback direct documenté si non disponible, revue critique indépendante requise pour release.
 
-Le premier travail Codex est J0, non une génération massive d'interface. Lancer ensuite un lot à la fois. Ne pas remplacer des données inconnues par des exemples fictifs dans le catalogue publié ; fixtures clairement séparées.
+Au démarrage de la préproduction, le premier travail Codex était J0. Pour la maintenance de la V1 existante, partir du README et du rapport actuel, en conservant les décisions et les limites encore ouvertes. Lancer ensuite un lot à la fois. Ne pas remplacer des données inconnues par des exemples fictifs dans le catalogue publié ; fixtures clairement séparées.
